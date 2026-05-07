@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow | Premium Productivity Dashboard (Dynamic)</title>
+    <meta name="description" content="An elite, glassmorphic productivity dashboard featuring manual task creation, real-time math stats metrics, and visual tab filters. Built with semantic HTML5 and advanced CSS3.">
+    <!-- Load styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<!-- Initialize CSS variables to 0 for a clean dynamic slate on load -->
+<body style="--p-total: 0; --tasks-done: 0; --tasks-left: 0;">
+
+    <!-- ==========================================================================
+         PURE-CSS DYNAMIC STATE CONTROLS (RADIO INPUTS)
+         Placed globally to allow deep selector-based layout filtration and style overrides.
+         ========================================================================== -->
+    <input type="radio" id="filter-all" name="task-filter" class="filter-radio" checked>
+    <input type="radio" id="filter-pending" name="task-filter" class="filter-radio">
+    <input type="radio" id="filter-completed" name="task-filter" class="filter-radio">
+
+    <!-- Master Dashboard Grid Container -->
+    <div class="dashboard-layout">
+
+        <!-- ==========================================================================
+             STICKY LEFT SIDEBAR PANEL
+             ========================================================================== -->
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <!-- Branding Logo -->
+                <div class="sidebar-logo">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+                        </svg>
+                    </div>
+                    <span class="logo-text">TaskFlow</span>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav aria-label="Sidebar Navigation">
+                    <p class="sidebar-section-title">Menu</p>
+                    <ul class="sidebar-menu">
+                        <li class="sidebar-menu-item active" id="dashboardNav">
+                            <a href="#">
+                                <div class="menu-link-left">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="3" width="7" height="9"></rect>
+                                        <rect x="14" y="3" width="7" height="5"></rect>
+                                        <rect x="14" y="12" width="7" height="9"></rect>
+                                        <rect x="3" y="16" width="7" height="5"></rect>
+                                    </svg>
+                                    <span>Dashboard</span>
+                                </div>
+                            </a>
+                        </li>
+                        <li class="sidebar-menu-item" id="calendarNav">
+                            <a href="#">
+                                <div class="menu-link-left">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                                    </svg>
+                                    <span>Calendar</span>
+                                </div>
+                            </a>
+                        </li>
+                        <li class="sidebar-menu-item">
+                            <a href="#">
+                                <div class="menu-link-left">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                        <polyline points="14 2 14 8 20 8"></polyline>
+                                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                                        <polyline points="10 9 9 9 8 9"></polyline>
+                                    </svg>
+                                    <span>Documents</span>
+                                </div>
+                            </a>
+                        </li>
+                    </ul>
+
+                    <p class="sidebar-section-title">Categories</p>
+                    <ul class="sidebar-categories" style="list-style: none;">
+                        <li>
+                            <div class="sidebar-category-item">
+                                <span class="menu-link-left" style="color: var(--color-primary);">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle></svg>
+                                    <span style="color: var(--text-muted)">Work Goals</span>
+                                </span>
+                                <span class="category-badge">Live</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="sidebar-category-item">
+                                <span class="menu-link-left" style="color: var(--color-secondary);">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle></svg>
+                                    <span style="color: var(--text-muted)">Personal Focus</span>
+                                </span>
+                                <span class="category-badge">Live</span>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
+            <!-- Custom Interactive Sidebar Progress Meter -->
+            <div class="sidebar-progress-panel">
+                <div class="progress-header">
+                    <span class="progress-title">Daily Progress</span>
+                    <span class="progress-percentage-text"></span>
+                </div>
+                <div class="progress-track-wrapper">
+                    <div class="progress-track-fill" title="Real-time CSS-variable computed width"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ==========================================================================
+             MAIN PRODUCTIVITY PANEL
+             ========================================================================== -->
+        <main class="main-content">
+            <div id="dashboardView" class="view-panel">
+            <!-- Dashboard Top Header -->
+            <header class="dashboard-header">
+                <div class="header-meta">
+                    <h2>Overview Dashboard</h2>
+                    <p>Master your focus. Optimize your day.</p>
+                </div>
+                <div class="header-actions">
+                    <!-- Glass Search Group -->
+                    <div class="search-container">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" class="search-input" id="searchInput" placeholder="Search milestones..." aria-label="Search items">
+                    </div>
+                    <!-- Navigation Shortcuts -->
+                    <div class="nav-links">
+                        <a href="#" class="nav-link">Analytics</a>
+                        <a href="#" class="nav-link" style="color: #ffffff;">Workspace</a>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ==========================================================================
+                 DYNAMIC STATISTICS METRICS (GRID LAYER)
+                 All statistics calculations are computed dynamically in real-time.
+                 ========================================================================== -->
+            <section class="stats-grid dashboard-stats" aria-label="Dynamic Statistics">
+                
+                <!-- Stat Card: Total Milestones -->
+                <article class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Total Tasks</span>
+                        <div class="stat-icon total">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path>
+                                <path d="M12 6v6l4 2"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="stat-number total" id="statTotal" style="font-size: 2rem; font-weight: 700;">0</span>
+                    <p class="stat-trend">Goals set today</p>
+                </article>
+
+                <!-- Stat Card: Completed milestones -->
+                <article class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Completed</span>
+                        <div class="stat-icon done">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="stat-number done" id="statDone" style="font-size: 2rem; font-weight: 700;">0</span>
+                    <p class="stat-trend"><span class="positive">▲ Live</span> state metrics</p>
+                </article>
+
+                <!-- Stat Card: Pending milestones -->
+                <article class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Pending</span>
+                        <div class="stat-icon pending">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="stat-number pending" id="statPending" style="font-size: 2rem; font-weight: 700;">0</span>
+                    <p class="stat-trend"><span class="neutral">▼ Live</span> remaining goals</p>
+                </article>
+
+                <!-- Stat Card: Productivity rate -->
+                <article class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Productivity</span>
+                        <div class="stat-icon productivity">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="M23 6l-9.5 9.5-5-5L1 18"></path>
+                                <polyline points="17 6 23 6 23 12"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="stat-number productivity" id="statProd" style="font-size: 2rem; font-weight: 700;">0%</span>
+                    <p class="stat-trend">Effort coefficient</p>
+                </article>
+
+            </section>
+
+            <!-- ==========================================================================
+                 TASK INPUT PANEL (GLASS CONTAINER)
+                 ========================================================================== -->
+            <section class="task-input-panel">
+                <div class="input-box-wrapper">
+                    <!-- Text Input -->
+                    <input type="text" class="main-task-input" id="todoInput" placeholder="Create a new goal or task milestone..." aria-label="Add a task">
+                    
+                    <!-- Beautiful Custom Priority Select -->
+                    <select id="prioritySelect" class="priority-select" aria-label="Select priority">
+                        <option value="high">🔥 High</option>
+                        <option value="medium" selected>⚡ Medium</option>
+                        <option value="low">🌱 Low</option>
+                    </select>
+
+                    <!-- Beautiful Custom Due Date Picker Select -->
+                    <input type="date" id="dueDateInput" class="due-date-select" aria-label="Select due date">
+
+                    <!-- Add Button -->
+                    <button type="button" class="add-task-btn" id="addButton" aria-label="Add Task">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>Add Task</span>
+                    </button>
+                </div>
+
+                <!-- Custom Filter Options linking directly to Global Radios -->
+                <div class="filter-tabs-wrapper">
+                    <div class="filter-pills" role="tablist" aria-label="Filter Tasks">
+                        <label for="filter-all" class="filter-pill-label" role="tab" id="tab-all">All Tasks</label>
+                        <label for="filter-pending" class="filter-pill-label" role="tab" id="tab-pending">Pending</label>
+                        <label for="filter-completed" class="filter-pill-label" role="tab" id="tab-completed">Completed</label>
+                    </div>
+                    <span class="filter-details-tag" id="filterTag">Slate is completely dynamic</span>
+                </div>
+            </section>
+
+            <!-- ==========================================================================
+                 TASK CARDS CONTAINER (RESPONSIVE FLEXBOARD GRID)
+                 ========================================================================== -->
+            <section class="tasks-board-grid" aria-label="Goal Milestones Board">
+                
+                <div class="tasks-board-header">
+                    <h3 class="tasks-board-title">Active Milestones</h3>
+                </div>
+
+                <!-- Dynamic Task Cards Container (Loads Empty) -->
+                <ul class="task-cards-grid" id="taskList" style="list-style: none;"></ul>
+
+                <!-- Empty State Visual Prompt -->
+                <div class="empty-state" id="emptyState">
+                    <div style="background: rgba(138, 43, 226, 0.08); width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(138, 43, 226, 0.15);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 28px; height: 28px; stroke: #8a2be2;">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <polyline points="9 11 12 14 22 4"></polyline>
+                        </svg>
+                    </div>
+                    <h4>Your board is empty</h4>
+                    <p>There are no milestones in this section. Type a target above and click <strong>Add Task</strong> to outline your daily objectives!</p>
+                </div>
+            </section>
+
+            <!-- ==========================================================================
+                 CLEAN DASHBOARD FOOTER AREA
+                 ========================================================================== -->
+            <footer class="dashboard-footer">
+                <span class="footer-credits">
+                    Designed with ♥ by <a href="#" target="_blank">Antigravity</a> &copy; 2026 TaskFlow. Pure HTML5 &amp; CSS3 Layout.
+                </span>
+                <div class="footer-socials">
+                    <a href="#" class="social-link" title="Twitter" aria-label="TaskFlow Twitter">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path>
+                        </svg>
+                    </a>
+                    <a href="#" class="social-link" title="GitHub" aria-label="TaskFlow GitHub">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                        </svg>
+                    </a>
+                    <a href="#" class="social-link" title="Dribbble" aria-label="TaskFlow Dribbble">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.49-11.05 1-11.6 8.56"></path>
+                        </svg>
+                    </a>
+                </div>
+            </footer>
+            </div> <!-- Close dashboardView -->
+
+            <!-- ==========================================================================
+                 CALENDAR VIEW PANEL (GORGEOUS Month Schedule)
+                 ========================================================================== -->
+            <div id="calendarView" class="view-panel hidden">
+                <!-- Calendar Top Header -->
+                <header class="dashboard-header">
+                    <div class="header-meta">
+                        <h2>Calendar Schedule</h2>
+                        <p>Organize, visualize, and map your task milestones in real-time.</p>
+                    </div>
+                    <div class="header-actions">
+                        <!-- Sleek Month Switcher -->
+                        <div class="calendar-month-switcher">
+                            <button type="button" class="action-btn prev-month" id="prevMonthBtn" title="Previous Month">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 16px; height: 16px;">
+                                    <polyline points="15 18 9 12 15 6"></polyline>
+                                </svg>
+                            </button>
+                            <span class="current-month-display" id="monthDisplay">May 2026</span>
+                            <button type="button" class="action-btn next-month" id="nextMonthBtn" title="Next Month">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 16px; height: 16px;">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Calendar Content -->
+                <div class="calendar-card">
+                    <!-- Weekdays header -->
+                    <div class="calendar-weekdays">
+                        <span>Mon</span>
+                        <span>Tue</span>
+                        <span>Wed</span>
+                        <span>Thu</span>
+                        <span>Fri</span>
+                        <span>Sat</span>
+                        <span>Sun</span>
+                    </div>
+                    <!-- Calendar days grid -->
+                    <div class="calendar-days" id="calendarDaysGrid"></div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ==========================================================================
+         LIGHTWEIGHT ACCELERATOR SCRIPT (FOR DYNAMIC TASK FACTORY)
+         ========================================================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const todoInput = document.getElementById('todoInput');
+            const addButton = document.getElementById('addButton');
+            const taskList = document.getElementById('taskList');
+            const prioritySelect = document.getElementById('prioritySelect');
+            const emptyState = document.getElementById('emptyState');
+            const searchInput = document.getElementById('searchInput');
+            const dueDateInput = document.getElementById('dueDateInput');
+            
+            const statTotal = document.getElementById('statTotal');
+            const statDone = document.getElementById('statDone');
+            const statPending = document.getElementById('statPending');
+            const statProd = document.getElementById('statProd');
+
+            // Default due date input to today
+            const todayISO = new Date().toISOString().split('T')[0];
+            if (dueDateInput) {
+                dueDateInput.value = todayISO;
+            }
+
+            // Load and sanitize tasks from localStorage
+            let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+            tasks.forEach(t => {
+                if (!t.dueDate) t.dueDate = todayISO;
+            });
+
+            function saveTasks() {
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+            }
+
+            function escapeHTML(str) {
+                if (!str) return '';
+                return str
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+
+            function updateCSSMetrics() {
+                const isAllFilter = document.getElementById('filter-all').checked;
+                const isPendingFilter = document.getElementById('filter-pending').checked;
+                const isCompletedFilter = document.getElementById('filter-completed').checked;
+                
+                const searchQuery = searchInput.value.toLowerCase().trim();
+                
+                const total = tasks.length;
+                const completed = tasks.filter(t => t.completed).length;
+                const pending = total - completed;
+                const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+                
+                // Determine visibility of empty state under active tab and search query
+                let visibleCount = 0;
+                tasks.forEach(t => {
+                    const matchesSearch = t.title.toLowerCase().includes(searchQuery);
+                    if (!matchesSearch) return;
+                    
+                    if (isAllFilter) {
+                        visibleCount++;
+                    } else if (isPendingFilter && !t.completed) {
+                        visibleCount++;
+                    } else if (isCompletedFilter && t.completed) {
+                        visibleCount++;
+                    }
+                });
+                
+                // Toggle empty state cleanly
+                if (visibleCount === 0) {
+                    emptyState.style.display = 'flex';
+                } else {
+                    emptyState.style.display = 'none';
+                }
+
+                // Update text metric values inside Statistics card items
+                statTotal.textContent = total;
+                statDone.textContent = completed;
+                statPending.textContent = pending;
+                statProd.textContent = percent + '%';
+                
+                // Update sidebar progress percentage text
+                const sidebarProgressText = document.querySelector('.progress-percentage-text');
+                if (sidebarProgressText) {
+                    sidebarProgressText.textContent = percent + '%';
+                }
+
+                // Update CSS Custom Properties on the body for visual progress fill calculations
+                document.body.style.setProperty('--tasks-done', completed);
+                document.body.style.setProperty('--tasks-left', pending);
+                document.body.style.setProperty('--p-total', percent);
+            }
+
+            function enterEditMode(li, task) {
+                const priorities = [
+                    { val: 'high', label: '🔥 High' },
+                    { val: 'medium', label: '⚡ Medium' },
+                    { val: 'low', label: '🌱 Low' }
+                ];
+                
+                const priorityOptions = priorities.map(p => 
+                    `<option value="${p.val}" ${task.priority === p.val ? 'selected' : ''}>${p.label}</option>`
+                ).join('');
+
+                li.innerHTML = `
+                    <div class="task-card-header" style="flex-direction: column; align-items: stretch; gap: 12px; width: 100%;">
+                        <span style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--color-secondary);">Editing Milestone</span>
+                        <input type="text" class="edit-task-input" id="editTitle_${task.id}" value="${escapeHTML(task.title)}" placeholder="Milestone Title" aria-label="Edit title">
+                    </div>
+                    
+                    <textarea class="edit-task-desc" id="editDesc_${task.id}" placeholder="Milestone Description..." aria-label="Edit description" style="margin-top: 8px;">${escapeHTML(task.desc || '')}</textarea>
+                    
+                    <div class="task-card-footer" style="border-top: 1px solid rgba(255,255,255,0.03); padding-top: 14px; width: 100%; flex-direction: column; align-items: stretch; gap: 12px;">
+                        <div style="display: flex; gap: 12px; width: 100%; flex-wrap: wrap;">
+                            <select class="priority-select" id="editPriority_${task.id}" aria-label="Edit priority" style="margin-right: 0; flex: 1;">
+                                ${priorityOptions}
+                            </select>
+                            <input type="date" class="due-date-select" id="editDate_${task.id}" value="${task.dueDate}" aria-label="Edit due date" style="margin-right: 0; flex: 1;">
+                        </div>
+                        
+                        <div class="task-actions" style="justify-content: flex-end; width: 100%; margin-top: 8px;">
+                            <button type="button" class="action-btn save" id="saveEdit_${task.id}">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                                <span>Save</span>
+                            </button>
+                            <button type="button" class="action-btn cancel" id="cancelEdit_${task.id}">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                                <span>Cancel</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                // Save Edit handler
+                li.querySelector(`#saveEdit_${task.id}`).addEventListener('click', () => {
+                    const newTitle = li.querySelector(`#editTitle_${task.id}`).value.trim();
+                    const newDesc = li.querySelector(`#editDesc_${task.id}`).value.trim();
+                    const newPriority = li.querySelector(`#editPriority_${task.id}`).value;
+                    const newDate = li.querySelector(`#editDate_${task.id}`).value;
+                    
+                    if (!newTitle) return;
+                    
+                    task.title = newTitle;
+                    task.desc = newDesc;
+                    task.priority = newPriority;
+                    task.dueDate = newDate || todayISO;
+                    
+                    saveTasks();
+                    
+                    // Re-render this specific card cleanly by replacing it with its fresh DOM representation
+                    const freshCard = createTaskCardDOM(task);
+                    li.replaceWith(freshCard);
+                    
+                    updateCSSMetrics();
+                });
+
+                // Cancel Edit handler
+                li.querySelector(`#cancelEdit_${task.id}`).addEventListener('click', () => {
+                    // Re-render previous static DOM representation
+                    const restoredCard = createTaskCardDOM(task);
+                    li.replaceWith(restoredCard);
+                    updateCSSMetrics();
+                });
+            }
+
+            function createTaskCardDOM(task) {
+                const li = document.createElement('li');
+                li.className = 'task-card';
+                li.id = `taskCard_${task.id}`;
+                
+                const priorityLabelText = task.priority.charAt(0).toUpperCase() + task.priority.slice(1) + ' Priority';
+                
+                li.innerHTML = `
+                    <input type="checkbox" id="delete-task-${task.id}" class="delete-toggle">
+                    <input type="checkbox" id="complete-task-${task.id}" class="complete-toggle" ${task.completed ? 'checked' : ''}>
+                    
+                    <div class="task-card-header">
+                        <div class="task-meta-left">
+                            <label for="complete-task-${task.id}" class="task-complete-trigger" title="Toggle complete state">
+                                <span class="checkbox-visual"></span>
+                            </label>
+                            <h4 class="task-title">${escapeHTML(task.title)}</h4>
+                        </div>
+                        <span class="priority-badge ${task.priority}">${priorityLabelText}</span>
+                    </div>
+
+                    <p class="task-desc">${escapeHTML(task.desc || 'Drafting focus objectives, managing design assets, and outlining task goals dynamically.')}</p>
+                    
+                    <div class="task-card-footer">
+                        <div class="task-date">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            <span>Due: ${task.dueDate}</span>
+                            <span style="margin-left: 8px;" class="status-badge"></span>
+                        </div>
+
+                        <div class="task-actions">
+                            <button type="button" class="action-btn edit" title="Edit task">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                    <path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                </svg>
+                                <span>Edit</span>
+                            </button>
+                            <label for="complete-task-${task.id}" class="action-btn complete">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                                <span class="complete-btn-label"></span>
+                            </label>
+                            <label for="delete-task-${task.id}" class="action-btn delete" title="Delete Task">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                </svg>
+                                <span>Delete</span>
+                            </label>
+                        </div>
+                    </div>
+                `;
+
+                // Add event change listeners to update layout metrics instantly on toggles
+                li.querySelector('.complete-toggle').addEventListener('change', (e) => {
+                    task.completed = e.target.checked;
+                    saveTasks();
+                    updateCSSMetrics();
+                });
+                
+                li.querySelector('.delete-toggle').addEventListener('change', () => {
+                    tasks = tasks.filter(t => t.id !== task.id);
+                    saveTasks();
+                    updateCSSMetrics();
+                    
+                    // Clean up DOM node fully after completion of fade-slide height animations
+                    setTimeout(() => {
+                        li.remove();
+                        updateCSSMetrics();
+                    }, 400);
+                });
+
+                // Edit click
+                li.querySelector('.action-btn.edit').addEventListener('click', () => {
+                    enterEditMode(li, task);
+                });
+
+                return li;
+            }
+
+            function renderAllTasks() {
+                taskList.innerHTML = '';
+                
+                const searchQuery = searchInput.value.toLowerCase().trim();
+                
+                tasks.forEach(task => {
+                    const matchesSearch = task.title.toLowerCase().includes(searchQuery);
+                    const card = createTaskCardDOM(task);
+                    if (!matchesSearch) {
+                        card.style.display = 'none';
+                    }
+                    taskList.appendChild(card);
+                });
+
+                updateCSSMetrics();
+            }
+
+            function addTask() {
+                const text = todoInput.value.trim();
+                if (!text) return;
+
+                const priority = prioritySelect.value || 'medium';
+                const dateVal = dueDateInput.value || todayISO;
+                
+                const newTask = {
+                    id: Date.now(),
+                    title: text,
+                    desc: 'Drafting focus objectives, managing design assets, and outlining task goals dynamically.',
+                    priority: priority,
+                    dueDate: dateVal,
+                    completed: false
+                };
+
+                tasks.push(newTask);
+                saveTasks();
+                renderAllTasks();
+                
+                todoInput.value = '';
+                dueDateInput.value = todayISO;
+            }
+
+            addButton.addEventListener('click', addTask);
+            todoInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') addTask();
+            });
+
+            // Filter Toggles
+            document.getElementById('filter-all').addEventListener('change', updateCSSMetrics);
+            document.getElementById('filter-pending').addEventListener('change', updateCSSMetrics);
+            document.getElementById('filter-completed').addEventListener('change', updateCSSMetrics);
+
+            // Search Event Listener
+            searchInput.addEventListener('input', renderAllTasks);
+
+            // View Switcher Mechanics
+            const dashboardNav = document.getElementById('dashboardNav');
+            const calendarNav = document.getElementById('calendarNav');
+            const dashboardView = document.getElementById('dashboardView');
+            const calendarView = document.getElementById('calendarView');
+
+            function showView(viewName) {
+                if (viewName === 'dashboard') {
+                    dashboardNav.classList.add('active');
+                    calendarNav.classList.remove('active');
+                    dashboardView.classList.remove('hidden');
+                    calendarView.classList.add('hidden');
+                    renderAllTasks();
+                } else if (viewName === 'calendar') {
+                    calendarNav.classList.add('active');
+                    dashboardNav.classList.remove('active');
+                    calendarView.classList.remove('hidden');
+                    dashboardView.classList.add('hidden');
+                    renderCalendar();
+                }
+            }
+
+            dashboardNav.addEventListener('click', (e) => {
+                e.preventDefault();
+                showView('dashboard');
+            });
+
+            calendarNav.addEventListener('click', (e) => {
+                e.preventDefault();
+                showView('calendar');
+            });
+
+            // Calendar Months Generator Engine
+            let currentMonthDate = new Date();
+            const monthDisplay = document.getElementById('monthDisplay');
+            const calendarDaysGrid = document.getElementById('calendarDaysGrid');
+            const prevMonthBtn = document.getElementById('prevMonthBtn');
+            const nextMonthBtn = document.getElementById('nextMonthBtn');
+
+            function renderCalendar() {
+                if (!calendarDaysGrid) return;
+                calendarDaysGrid.innerHTML = '';
+                
+                const year = currentMonthDate.getFullYear();
+                const month = currentMonthDate.getMonth();
+                
+                const monthNames = [
+                    "January", "February", "March", "April", "May", "June",
+                    "July", "August", "September", "October", "November", "December"
+                ];
+                monthDisplay.textContent = `${monthNames[month]} ${year}`;
+                
+                const firstDay = new Date(year, month, 1);
+                let startDayOffset = (firstDay.getDay() + 6) % 7; // Monday-start indexing
+                
+                const numDays = new Date(year, month + 1, 0).getDate();
+                const prevNumDays = new Date(year, month, 0).getDate();
+                
+                const today = new Date();
+                
+                // Dimmed prefix cells (Previous month's tail days)
+                for (let i = startDayOffset - 1; i >= 0; i--) {
+                    const dayVal = prevNumDays - i;
+                    const cellDateString = `${month === 0 ? year - 1 : year}-${String(month === 0 ? 12 : month).padStart(2, '0')}-${String(dayVal).padStart(2, '0')}`;
+                    createDayCell(dayVal, cellDateString, true);
+                }
+                
+                // Current month cells
+                for (let dayVal = 1; dayVal <= numDays; dayVal++) {
+                    const cellDateString = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayVal).padStart(2, '0')}`;
+                    const isToday = dayVal === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+                    createDayCell(dayVal, cellDateString, false, isToday);
+                }
+                
+                // Dimmed suffix cells (Next month's starting days)
+                const totalCellsUsed = startDayOffset + numDays;
+                const totalCellsNeeded = totalCellsUsed > 35 ? 42 : 35;
+                const suffixCount = totalCellsNeeded - totalCellsUsed;
+                for (let dayVal = 1; dayVal <= suffixCount; dayVal++) {
+                    const cellDateString = `${month === 11 ? year + 1 : year}-${String(month === 11 ? 1 : month + 2).padStart(2, '0')}-${String(dayVal).padStart(2, '0')}`;
+                    createDayCell(dayVal, cellDateString, true);
+                }
+            }
+
+            function createDayCell(dayNumber, dateString, isOtherMonth, isToday = false) {
+                const cell = document.createElement('div');
+                cell.className = 'calendar-day';
+                if (isOtherMonth) cell.classList.add('other-month');
+                if (isToday) cell.classList.add('today');
+                
+                cell.innerHTML = `<span class="day-number">${dayNumber}</span>`;
+                
+                const dayTasks = tasks.filter(t => t.dueDate === dateString);
+                
+                dayTasks.forEach(task => {
+                    const pill = document.createElement('div');
+                    pill.className = `calendar-task-pill ${task.priority} ${task.completed ? 'completed' : ''}`;
+                    pill.textContent = task.title;
+                    pill.title = `${task.title} (${task.priority.toUpperCase()})`;
+                    
+                    // Clicking on a task pill redirects back to Dashboard to highlight/show it
+                    pill.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        showView('dashboard');
+                        
+                        const cardElement = document.getElementById(`taskCard_${task.id}`);
+                        if (cardElement) {
+                            cardElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            cardElement.style.borderColor = 'var(--color-secondary)';
+                            cardElement.style.boxShadow = '0 0 25px var(--color-secondary-glow)';
+                            setTimeout(() => {
+                                cardElement.style.borderColor = '';
+                                cardElement.style.boxShadow = '';
+                            }, 2000);
+                        }
+                    });
+                    
+                    cell.appendChild(pill);
+                });
+                
+                // Double-clicking on a day cell switches to Dashboard and pre-fills task input with that date
+                cell.addEventListener('dblclick', () => {
+                    showView('dashboard');
+                    dueDateInput.value = dateString;
+                    todoInput.focus();
+                });
+                
+                calendarDaysGrid.appendChild(cell);
+            }
+
+            if (prevMonthBtn && nextMonthBtn) {
+                prevMonthBtn.addEventListener('click', () => {
+                    currentMonthDate.setMonth(currentMonthDate.getMonth() - 1);
+                    renderCalendar();
+                });
+
+                nextMonthBtn.addEventListener('click', () => {
+                    currentMonthDate.setMonth(currentMonthDate.getMonth() + 1);
+                    renderCalendar();
+                });
+            }
+
+            // Initialize Page State
+            renderAllTasks();
+        });
+    </script>
+</body>
+</html>
